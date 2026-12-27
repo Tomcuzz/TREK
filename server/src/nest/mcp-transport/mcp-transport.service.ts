@@ -104,7 +104,7 @@ function trimTrailingSlashes(value: string): string {
 
 export function setAuthChallenge(res: Response, error = 'invalid_token'): void {
   const resource = new URL(getMcpPublicUrl());
-  const resourcePath = resource.pathname.replace(/\\/+$/, '');
+  const resourcePath = resource.pathname.replace(/\/+$/, '');
   const metadataPath = `${resource.origin}/.well-known/oauth-protected-resource${resourcePath}`;
   // RFC 9728 §5: the metadata URL uses the resource's complete path component.
   res.set(
