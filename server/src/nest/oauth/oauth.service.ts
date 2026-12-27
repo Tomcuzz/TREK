@@ -1,5 +1,5 @@
 import { ADDON_IDS } from '../../addons';
-import { getMcpSafeUrl } from '../../app-config';
+import { getMcpPublicUrl } from '../../app-config';
 import { OauthClients } from '../../db/entities/OauthClients.entity';
 import { OauthConsents } from '../../db/entities/OauthConsents.entity';
 import { OauthTokens } from '../../db/entities/OauthTokens.entity';
@@ -146,7 +146,7 @@ export class OauthService {
     return this.addons.isAddonEnabled(ADDON_IDS.MCP);
   }
   mcpSafeUrl(): string {
-    return getMcpSafeUrl();
+    return getMcpPublicUrl();
   }
 
   // -------------------------------------------------------------------------
@@ -801,7 +801,7 @@ export class OauthService {
     // then treated a null audience as "valid for any resource".
     // The lookbehind matches only the first slash of the trailing run. Without it the
     // engine retries from every slash, which is quadratic on a slash-heavy value.
-    const mcpResource = `${getMcpSafeUrl().replace(/(?<!\/)\/+$/, '')}/mcp`;
+    const mcpResource = getMcpPublicUrl();
     const resource = params.resource ? params.resource.replace(/(?<!\/)\/+$/, '') : mcpResource;
     if (resource !== mcpResource) {
       return {
