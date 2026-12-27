@@ -1,4 +1,4 @@
-import { getMcpSafeUrl } from '../../app-config';
+import { getMcpPublicUrl, getMcpSafeUrl } from '../../app-config';
 import { ALL_SCOPES } from '../../mcp/scopes';
 import { mcpAuthMetadataRouter } from '@modelcontextprotocol/sdk/server/auth/router';
 import type { OAuthMetadata } from '@modelcontextprotocol/sdk/shared/auth';
@@ -46,7 +46,7 @@ export class DiscoveryMetadataService {
     const metadata = this.getOAuthMetadata();
     this.sdkMetaRouter = mcpAuthMetadataRouter({
       oauthMetadata: metadata,
-      resourceServerUrl: new URL(`${metadata.issuer}/mcp`),
+      resourceServerUrl: new URL(getMcpPublicUrl()),
       scopesSupported: ALL_SCOPES as string[],
       resourceName: 'TREK MCP',
     });
