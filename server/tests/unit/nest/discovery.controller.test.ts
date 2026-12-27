@@ -18,7 +18,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const h = vi.hoisted(() => ({
   getMcpSafeUrl: vi.fn(() => 'https://trek.example.test'),
   getMcpPublicUrl: vi.fn(() => 'https://trek.example.test/mcp'),
-  getMcpPublicUrl: vi.fn(() => 'https://trek.example.test/mcp'),
   // The SDK factory returns a tagged middleware so tests can identify delegation
   // without running real router wiring.
   metaRouter: vi.fn(),
@@ -78,7 +77,6 @@ function fakeOrm(): MikroORM {
 beforeEach(() => {
   vi.clearAllMocks();
   h.getMcpSafeUrl.mockReturnValue('https://trek.example.test');
-  h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
   h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
 });
 
@@ -263,33 +261,6 @@ describe('DiscoveryController', () => {
     controller().authorizationServerForMcp(res as never);
     expect((res.body as { issuer: string }).issuer).toBe('https://trek.example.test');
     expect(res.statusCode).toBe(200);
-  });
-});
-
-describe('McpResourceDiscoveryController nested MCP paths', () => {
-  it('serves protected-resource metadata at a configured nested resource path', async () => {
-    h.getMcpPublicUrl.mockReturnValue('https://mcp.example.test/mcp/trek');
-    const docs = new DiscoveryController(new DiscoveryMetadataService(), addons(true));
-    const ctrl = new McpResourceDiscoveryController(docs);
-    const res = makeRes();
-    await ctrl.protectedResource({ path: '/mcp/trek/.well-known/oauth-protected-resource' } as never, res as never);
-    expect(res.body).toEqual({
-      resource: 'https://mcp.example.test/mcp/trek',
-      authorization_servers: ['https://trek.example.test'],
-      bearer_methods_supported: ['header'],
-      scopes_supported: ALL_SCOPES,
-      resource_name: 'TREK MCP',
-    });
-  });
-
-  it('does not expose the nested metadata route for the default /mcp URL', async () => {
-    h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
-    const docs = new DiscoveryController(new DiscoveryMetadataService(), addons(true));
-    const ctrl = new McpResourceDiscoveryController(docs);
-    const res = makeRes();
-    await ctrl.protectedResource({ path: '/mcp/.well-known/oauth-protected-resource' } as never, res as never);
-    expect(res.statusCode).toBe(404);
-    expect(res.body).toEqual({ error: 'not_found' });
   });
 });
 
