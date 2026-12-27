@@ -48,7 +48,7 @@ export function createMcpMetadataMiddleware(
     const resourcePath = publicResource.pathname.replace(/\/+$/, '');
     const nestedMetadataSuffix = resourcePath === '/mcp' ? null : `/oauth-protected-resource${resourcePath}`;
     const isNestedMetadata = nestedMetadataSuffix !== null && req.path === `/.well-known${nestedMetadataSuffix}`;
-    const sdkResourcePath = isNestedMetadata ? `/mcp${resourcePath}` : resourcePath;
+    const sdkResourcePath = isNestedMetadata ? resourcePath : resourcePath;
     if (!req.path.startsWith('/.well-known/') && !isNestedMetadata) {
       meta.getMetaRouter()(req, res, next);
       return;
