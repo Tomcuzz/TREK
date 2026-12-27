@@ -81,7 +81,7 @@ export const envSchema = z.object({
       try {
         const u = new URL(v);
         return (
-          (u.protocol === 'https:' || u.hostname === 'localhost' || u.hostname === '127.0.0.1') &&
+          (u.protocol === 'https:' || (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1'))) &&
           !u.username &&
           !u.password &&
           !u.search &&
