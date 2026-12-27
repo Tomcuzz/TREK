@@ -76,7 +76,23 @@ export const envSchema = z.object({
   LOG_LEVEL: oneOf(['error', 'warn', 'info', 'debug']),
   APP_VERSION: anyString,
   APP_URL: url,
-  MCP_PUBLIC_URL: optionalWith((v) => {\n    try {\n      const u = new URL(v);\n      return (u.protocol === 'https:' || u.hostname === 'localhost' || u.hostname === '127.0.0.1') &&\n        !u.username && !u.password && !u.search && !u.hash;\n    } catch {\n      return false;\n    }\n  }, 'must be an HTTPS URL (or localhost HTTP) without credentials, query or fragment'),
+  MCP_PUBLIC_URL: optionalWith(
+    (v) => {
+      try {
+        const u = new URL(v);
+        return (
+          (u.protocol === 'https:' || u.hostname === 'localhost' || u.hostname === '127.0.0.1') &&
+          !u.username &&
+          !u.password &&
+          !u.search &&
+          !u.hash
+        );
+      } catch {
+        return false;
+      }
+    },
+    'must be an HTTPS URL (or localhost HTTP) without credentials, query or fragment',
+  ),
   ALLOWED_ORIGINS: anyString,
   // Candidates lowercased so mixed-case codes (zh-TW) validate case-insensitively.
   DEFAULT_LANGUAGE: oneOf(SUPPORTED_LANGUAGE_CODES.map((c) => c.toLowerCase())),
