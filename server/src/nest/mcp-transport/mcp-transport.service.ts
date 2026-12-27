@@ -1,5 +1,5 @@
 import { ADDON_IDS } from '../../addons';
-import { getMcpSafeUrl } from '../../app-config';
+import { getMcpPublicUrl } from '../../app-config';
 import { SESSION_TTL_MS, MAX_SESSIONS_PER_USER, KEEPALIVE_MS, isRateLimited } from '../../mcp';
 import { sessions, evictOldestSessionForUser } from '../../mcp/sessionManager';
 import { registerTools } from '../../mcp/tools';
@@ -103,7 +103,7 @@ function trimTrailingSlashes(value: string): string {
 }
 
 export function setAuthChallenge(res: Response, error = 'invalid_token'): void {
-  const base = trimTrailingSlashes(getMcpSafeUrl() || '');
+  const base = trimTrailingSlashes(getMcpPublicUrl() || '');
   // RFC 9728 §5: resource with path component /mcp → PRM URL must include the path
   res.set(
     'WWW-Authenticate',
@@ -180,7 +180,7 @@ export class McpTransportService {
       if (!result) return null;
       // RFC 8707: audience must always match this resource endpoint.
       // Pre-audit tokens with audience=null are revoked by the SEC-H6 migration.
-      const expected = `${trimTrailingSlashes(getMcpSafeUrl() || '')}/mcp`;
+      const expected = trimTrailingSlashes(getMcpPublicUrl() || '');
       if (result.audience !== expected) return null;
       return { user: result.user, scopes: result.scopes, clientId: result.clientId, isStaticToken: false };
     }
