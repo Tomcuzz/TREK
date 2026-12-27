@@ -53,7 +53,7 @@ export function getMcpPublicUrl(): string {
   if (!configured) return `${getMcpSafeUrl().replace(/(?<!\/)\/+$/, '')}/mcp`;
   try {
     const url = new URL(configured);
-    if (url.protocol === 'https:' || (url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1'))) {
+    if (\n      (url.protocol === 'https:' || (url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1'))) &&\n      !url.username &&\n      !url.password &&\n      !url.search &&\n      !url.hash\n    ) {
       return configured.replace(/(?<!\/)\/+$/, '');
     }
   } catch {
