@@ -257,6 +257,7 @@ export function deriveMcp(raw: RawEnv) {
     maxSessionsPerUser: positiveIntOr(raw.MCP_MAX_SESSION_PER_USER, 20),
     sseKeepaliveMs: resolveKeepaliveMs(raw.MCP_SSE_KEEPALIVE),
     rateLimitMax: positiveIntOr(raw.MCP_RATE_LIMIT, 300),
+    publicUrl: raw.MCP_PUBLIC_URL,
   };
 }
 
