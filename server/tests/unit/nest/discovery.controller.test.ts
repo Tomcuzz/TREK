@@ -2,7 +2,7 @@ import { ALL_SCOPES } from '../../../src/mcp/scopes';
 import type { AddonsService } from '../../../src/nest/addons/addons.service';
 import { ConsentCoopMiddleware } from '../../../src/nest/platform/consent-coop.middleware';
 import { DiscoveryMetadataService } from '../../../src/nest/platform/discovery-metadata.service';
-import { DiscoveryController, McpResourceDiscoveryController } from '../../../src/nest/platform/discovery.controller';
+import { DiscoveryController } from '../../../src/nest/platform/discovery.controller';
 import {
   MCP_METADATA_MIDDLEWARE,
   createMcpMetadataMiddleware,
