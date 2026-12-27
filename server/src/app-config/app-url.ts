@@ -46,3 +46,18 @@ export function getMcpSafeUrl(): string {
   const port = readEnv().app.port;
   return `http://localhost:${port}`;
 }
+
+/** Public MCP resource URL, independent of the web/OAuth issuer URL. */
+export function getMcpPublicUrl(): string {
+  const configured = readEnv().mcp.publicUrl?.trim();
+  if (!configured) return `${getMcpSafeUrl().replace(/(?<!\\/)\\/+$/, '')}/mcp`;
+  try {
+    const url = new URL(configured);
+    if (url.protocol === 'https:' || url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+      return configured.replace(/(?<!\\/)\\/+$/, '');
+    }
+  } catch {
+    // Startup validation reports malformed URLs; remain safe if env changes at runtime.
+  }
+  return `${getMcpSafeUrl().replace(/(?<!\\/)\\/+$/, '')}/mcp`;
+}
