@@ -1,4 +1,4 @@
-import { getMcpSafeUrl } from '../../app-config';
+import { getMcpPublicUrl, getMcpSafeUrl } from '../../app-config';
 import { OAUTH_CLIENT_ALLOWED_SCOPES, OAUTH_CLIENT_REDIRECT_URIS } from '../../db/json-columns';
 import { ALL_SCOPES, DEFAULT_CLIENT_SCOPES } from '../../mcp/scopes';
 import { decodeJson } from '../../utils/json-column';
@@ -129,7 +129,7 @@ export class TrekOAuthProvider implements OAuthServerProvider {
   async authorize(client: OAuthClientInformationFull, params: AuthorizationParams, res: Response): Promise<void> {
     // The lookbehind matches only the first slash of the trailing run. Without it the
     // engine retries from every slash, which is quadratic on a slash-heavy value.
-    const mcpResource = `${getMcpSafeUrl().replace(/(?<!\/)\/+$/, '')}/mcp`;
+    const mcpResource = getMcpPublicUrl();
     const resource = params.resource ? params.resource.href.replace(/(?<!\/)\/+$/, '') : mcpResource;
 
     if (resource !== mcpResource) {
