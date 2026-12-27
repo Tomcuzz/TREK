@@ -1,7 +1,7 @@
 import { AddonsModule } from '../addons/addons.module';
 import { ConsentCoopMiddleware } from './consent-coop.middleware';
 import { DiscoveryMetadataService } from './discovery-metadata.service';
-import { DiscoveryController, McpResourceDiscoveryController } from './discovery.controller';
+import { DiscoveryController } from './discovery.controller';
 import { mcpMetadataMiddlewareProvider } from './mcp-metadata.middleware';
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 
@@ -23,7 +23,7 @@ import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common
  */
 @Module({
   imports: [AddonsModule],
-  controllers: [DiscoveryController, McpResourceDiscoveryController],
+  controllers: [DiscoveryController],
   providers: [DiscoveryMetadataService, DiscoveryController, mcpMetadataMiddlewareProvider, ConsentCoopMiddleware],
 })
 export class PlatformModule implements NestModule {
