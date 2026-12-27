@@ -1,4 +1,5 @@
 import { ADDON_IDS } from '../../addons';
+import { getMcpPublicUrl } from '../../app-config';
 import { AddonsService } from '../addons/addons.service';
 import { withRequestContext } from '../database/request-context';
 import { DiscoveryMetadataService } from './discovery-metadata.service';
@@ -43,10 +44,45 @@ export function createMcpMetadataMiddleware(
   // helper and its rejection is handed to next() — the same error path a
   // synchronous throw took before (recipe R1.5).
   return (req, res, next) => {
-    if (!req.path.startsWith('/.well-known/')) {
+    const publicResource = new URL(getMcpPublicUrl());
+    const resourcePath = publicResource.pathname.replace(/\\/+$/, '');
+    const nestedMetadataPath = resourcePath === '/mcp'
+      ? null
+      : `/.well-known/oauth-protected-resource${resourcePath}`;
+    const isNestedMetadata = nestedMetadataPath !== null && req.path === nestedMetadataPath;
+    if (!req.path.startsWith('/.well-known/') && !isNestedMetadata) {
       meta.getMetaRouter()(req, res, next);
       return;
     }
+
+    // The SDK router matches /.well-known URLs at the origin. For an RFC 9728
+    // nested resource URL, preserve the original request URL but temporarily
+    // present the SDK with its standard well-known path.
+    if (isNestedMetadata) {
+      const originalUrl = req.url;
+      const originalPath = req.path;
+      req.url = req.url.replace(resourcePath, '');
+      req.path = req.url.split('?')[0] ?? req.url;
+      void Promise.resolve(withRequestContext(orm, () => addons.isAddonEnabled(ADDON_IDS.MCP)))
+        .then((enabled) => {
+          if (!enabled) {
+            res.status(404).end();
+            return;
+          }
+          meta.getMetaRouter()(req, res, (err?: unknown) => {
+            req.url = originalUrl;
+            Object.defineProperty(req, 'path', { configurable: true, value: originalPath });
+            next(err);
+          });
+        })
+        .catch((err) => {
+          req.url = originalUrl;
+          Object.defineProperty(req, 'path', { configurable: true, value: originalPath });
+          next(err);
+        });
+      return;
+    }
+
     // Only the addon read needs an ORM request context: this middleware sits
     // before Nest's per-request EntityManager fork (a pathless pre-init
     // app.use), and wrapping the router delegation too would fork an unused
