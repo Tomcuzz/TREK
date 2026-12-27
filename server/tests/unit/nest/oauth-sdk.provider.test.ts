@@ -14,11 +14,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const h = vi.hoisted(() => ({
   getMcpSafeUrl: vi.fn(() => 'https://trek.example.test'),
+  getMcpPublicUrl: vi.fn(() => 'https://trek.example.test/mcp'),
 }));
 
 vi.mock('../../../src/app-config', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../src/app-config')>();
-  return { ...actual, getMcpSafeUrl: h.getMcpSafeUrl };
+  return { ...actual, getMcpSafeUrl: h.getMcpSafeUrl, getMcpPublicUrl: h.getMcpPublicUrl };
 });
 
 const sdk = vi.hoisted(() => ({
@@ -94,6 +95,7 @@ function pending(over: Partial<Record<string, unknown>> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   h.getMcpSafeUrl.mockReturnValue('https://trek.example.test');
+  h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -355,6 +357,26 @@ describe('TrekOAuthProvider.authorize', () => {
       resource: 'https://trek.example.test/mcp',
     });
     expect(res.redirect).toHaveBeenCalledWith(302, `https://trek.example.test/oauth/consent?${qs.toString()}`);
+  });
+
+  it('SDKP-030a: accepts the configured nested MCP resource while keeping consent on APP_URL', async () => {
+    h.getMcpPublicUrl.mockReturnValue('https://mcp.example.test/mcp/trek');
+    const { provider } = makeProvider();
+    const res = makeRes();
+    await provider.authorize(
+      clientInfo(),
+      {
+        redirectUri: 'https://client.example.com/cb',
+        scopes: ['trips:read'],
+        codeChallenge: 'chal',
+        resource: new URL('https://mcp.example.test/mcp/trek'),
+      } as never,
+      res as never,
+    );
+    const target = new URL(vi.mocked(res.redirect).mock.calls[0][1] as string);
+    expect(target.origin).toBe('https://trek.example.test');
+    expect(target.pathname).toBe('/oauth/consent');
+    expect(target.searchParams.get('resource')).toBe('https://mcp.example.test/mcp/trek');
   });
 
   it('SDKP-031: omits state/resource params when the request carried none', async () => {
