@@ -71,6 +71,8 @@ env:
   # APP_URL: "https://trek.example.com"
   # Public base URL of this instance. Required when OIDC is enabled — must match the redirect URI registered with your IdP.
   # Also used as the base URL for links in email notifications and other external links.
+  # MCP_PUBLIC_URL: "https://mcp.example.com/mcp/trek"
+  # Optional public MCP resource URL, including its full path. OAuth endpoints remain on APP_URL. Defaults to APP_URL + /mcp.
   # FORCE_HTTPS: "false"
   # Optional. When "true": HTTPS redirect, HSTS, CSP upgrade-insecure-requests, secure cookies. Only behind a TLS proxy. Requires TRUST_PROXY.
   # HSTS_INCLUDE_SUBDOMAINS: "false"
