@@ -22,11 +22,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const h = vi.hoisted(() => ({
   getMcpSafeUrl: vi.fn(() => 'https://trek.example.test'),
+  getMcpPublicUrl: vi.fn(() => 'https://trek.example.test/mcp'),
 }));
 
 vi.mock('../../../src/app-config', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../src/app-config')>();
-  return { ...actual, getMcpSafeUrl: h.getMcpSafeUrl };
+  return { ...actual, getMcpSafeUrl: h.getMcpSafeUrl, getMcpPublicUrl: h.getMcpPublicUrl };
 });
 vi.mock('../../../src/db/database', () => ({ db: {}, closeDb: () => {}, reinitialize: () => {} }));
 
@@ -61,6 +62,7 @@ function makeService(
 beforeEach(() => {
   vi.clearAllMocks();
   h.getMcpSafeUrl.mockReturnValue('https://trek.example.test');
+  h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
 });
 
 describe('jsonRpcError', () => {
@@ -82,6 +84,13 @@ describe('setAuthChallenge', () => {
       'WWW-Authenticate',
       'Bearer realm="TREK MCP", resource_metadata="https://trek.example.test/.well-known/oauth-protected-resource/mcp", error="invalid_token"',
     );
+    h.getMcpPublicUrl.mockReturnValue('https://mcp.example.com/mcp/trek');
+    setAuthChallenge(res as never);
+    expect(res.set).toHaveBeenLastCalledWith(
+      'WWW-Authenticate',
+      'Bearer realm="TREK MCP", resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource/mcp/trek", error="invalid_token"',
+    );
+    h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
     setAuthChallenge(res as never, 'insufficient_scope');
     expect(res.set).toHaveBeenLastCalledWith('WWW-Authenticate', expect.stringContaining('error="insufficient_scope"'));
   });
