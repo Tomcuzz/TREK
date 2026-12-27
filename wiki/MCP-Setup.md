@@ -76,6 +76,8 @@ Create a client in TREK using the appropriate preset (Cursor, VS Code, Windsurf,
 
 > **Requirement:** `APP_URL` must be set on the server for OAuth discovery to work, and it must be the public `https://` address. A plain-HTTP `APP_URL` is not a valid OAuth issuer, so TREK falls back to `http://localhost:{PORT}` in the discovery document and every remote client is sent to an address it cannot reach. The boot log says so: `APP_URL: not MCP-safe (requires https:// or http://localhost)`.
 
+When `MCP_PUBLIC_URL` is set, give clients that exact URL (including any nested path). OAuth issuer and token endpoints still use `APP_URL`; protected-resource metadata advertises the configured MCP URL. The gateway must route that public path to TREK's internal `/mcp` endpoint and pass `Mcp-Session-Id` through.
+
 TREK answers the discovery documents both at the origin (`/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource`) and under the server address a client is given (`/mcp/.well-known/…`), because clients differ on where they look. Anything else below `/.well-known` answers a JSON 404, never the web app.
 
 ### Redirect URI
