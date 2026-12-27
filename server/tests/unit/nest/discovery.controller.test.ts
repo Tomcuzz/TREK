@@ -18,6 +18,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const h = vi.hoisted(() => ({
   getMcpSafeUrl: vi.fn(() => 'https://trek.example.test'),
   getMcpPublicUrl: vi.fn(() => 'https://trek.example.test/mcp'),
+  getMcpPublicUrl: vi.fn(() => 'https://trek.example.test/mcp'),
   // The SDK factory returns a tagged middleware so tests can identify delegation
   // without running real router wiring.
   metaRouter: vi.fn(),
@@ -77,6 +78,7 @@ function fakeOrm(): MikroORM {
 beforeEach(() => {
   vi.clearAllMocks();
   h.getMcpSafeUrl.mockReturnValue('https://trek.example.test');
+  h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
   h.getMcpPublicUrl.mockReturnValue('https://trek.example.test/mcp');
 });
 
@@ -151,6 +153,22 @@ describe('createMcpMetadataMiddleware', () => {
     mw({ path: '/.well-known/oauth-authorization-server' } as never, makeRes() as never, next);
     await flushMicrotasks();
     expect(h.metaRouter).toHaveBeenCalled();
+  });
+
+  it('DISC-011a: rewrites the nested RFC 9728 metadata path to the SDK resource path', async () => {
+    h.getMcpPublicUrl.mockReturnValue('https://mcp.example.test/mcp/trek');
+    const mw = createMcpMetadataMiddleware(new DiscoveryMetadataService(), addons(true), fakeOrm());
+    const req = { path: '/.well-known/oauth-protected-resource/mcp/trek', url: '/.well-known/oauth-protected-resource/mcp/trek?probe=1' } as never;
+    const res = makeRes();
+    const next = vi.fn();
+    h.metaRouter.mockImplementationOnce((request: { path: string; url: string }, _response: unknown, done: (err?: unknown) => void) => {
+      expect(request.path).toBe('/.well-known/oauth-protected-resource/mcp/trek');
+      expect(request.url).toBe('/.well-known/oauth-protected-resource/mcp/trek?probe=1');
+      done();
+    });
+    mw(req, res as never, next);
+    await flushMicrotasks();
+    expect(next).toHaveBeenCalledWith(undefined);
   });
 
   it('DISC-012: delegates non-well-known paths without consulting the addon gate', () => {
