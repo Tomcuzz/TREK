@@ -108,24 +108,37 @@ export class DiscoveryController {
 export class McpResourceDiscoveryController {
   constructor(private readonly documents: DiscoveryController) {}
 
-  private nestedPath(suffix: string): string | null {
-    const resource = new URL(getMcpPublicUrl());
-    const path = resource.pathname.replace(/\\/+$/, '');
-    return path === '/mcp' ? null : `${path}/.well-known/${suffix}`;
+  private nestedDocument(req: Request, suffix: string): boolean {
+    const resourcePath = new URL(getMcpPublicUrl()).pathname.replace(/\\/+$/, '');
+    if (!resourcePath || resourcePath === '/mcp') return false;
+    const expected = `${resourcePath}/.well-known/${suffix}`;
+    return req.path === expected;
   }
 
   @Get('openid-configuration')
-  openidConfiguration(@Res() res: Response): void {
-    this.documents.openidConfiguration(res);
+  openidConfiguration(@Req() req: Request, @Res() res: Response): void {
+    if (this.nestedDocument(req, 'openid-configuration')) {
+      this.documents.openidConfiguration(res);
+      return;
+    }
+    this.documents.wellKnownFallback(res);
   }
 
   @Get('oauth-authorization-server')
-  authorizationServer(@Res() res: Response): void {
-    this.documents.authorizationServerForMcp(res);
+  authorizationServer(@Req() req: Request, @Res() res: Response): void {
+    if (this.nestedDocument(req, 'oauth-authorization-server')) {
+      this.documents.authorizationServerForMcp(res);
+      return;
+    }
+    this.documents.wellKnownFallback(res);
   }
 
   @Get('oauth-protected-resource')
   async protectedResource(@Req() req: Request, @Res() res: Response): Promise<void> {
+    if (!this.nestedDocument(req, 'oauth-protected-resource')) {
+      this.documents.wellKnownFallback(res);
+      return;
+    }
     await this.documents.protectedResource(res);
   }
 
