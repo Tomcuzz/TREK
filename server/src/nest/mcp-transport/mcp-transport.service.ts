@@ -103,11 +103,13 @@ function trimTrailingSlashes(value: string): string {
 }
 
 export function setAuthChallenge(res: Response, error = 'invalid_token'): void {
-  const base = trimTrailingSlashes(getMcpPublicUrl() || '');
-  // RFC 9728 §5: resource with path component /mcp → PRM URL must include the path
+  const resource = new URL(getMcpPublicUrl());
+  const resourcePath = resource.pathname.replace(/\\/+$/, '');
+  const metadataPath = `${resource.origin}/.well-known/oauth-protected-resource${resourcePath}`;
+  // RFC 9728 §5: the metadata URL uses the resource's complete path component.
   res.set(
     'WWW-Authenticate',
-    `Bearer realm="TREK MCP", resource_metadata="${base}/.well-known/oauth-protected-resource/mcp", error="${error}"`,
+    `Bearer realm="TREK MCP", resource_metadata="${metadataPath}", error="${error}"`,
   );
 }
 
