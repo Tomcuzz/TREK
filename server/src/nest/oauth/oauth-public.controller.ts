@@ -6,6 +6,7 @@ import { getClientIp } from '../audit/client-ip';
 import { Public } from '../auth-core/public.decorator';
 import { RateLimitService } from '../common/rate-limit.service';
 import { OauthService } from './oauth.service';
+import { getMcpPublicUrl } from '../../app-config';
 import { Controller, Get, Headers, HttpCode, Post, Req, Res } from '@nestjs/common';
 
 import type { Request, Response } from 'express';
@@ -178,7 +179,7 @@ export class OauthPublicController {
       }
       const audience = resource
         ? stripTrailingSlashes(resource)
-        : `${stripTrailingSlashes(this.oauth.mcpSafeUrl())}/mcp`;
+        : getMcpPublicUrl();
       const tokens = await this.oauth.issueClientCredentialsToken(client_id, client.user_id, grantedScopes, audience);
       await this.audit.writeAudit({
         userId: client.user_id,
