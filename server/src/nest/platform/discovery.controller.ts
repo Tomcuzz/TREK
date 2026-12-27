@@ -109,7 +109,7 @@ export class McpResourceDiscoveryController {
   constructor(private readonly documents: DiscoveryController) {}
 
   private nestedDocument(req: Request, suffix: string): boolean {
-    const resourcePath = new URL(getMcpPublicUrl()).pathname.replace(/\\/+$/, '');
+    const resourcePath = new URL(getMcpPublicUrl()).pathname.replace(/\/+$/, '');
     if (!resourcePath || resourcePath === '/mcp') return false;
     const expected = `${resourcePath}/.well-known/${suffix}`;
     return req.path === expected;
