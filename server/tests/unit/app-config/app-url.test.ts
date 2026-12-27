@@ -1,4 +1,4 @@
-import { getAppUrl, getMcpSafeUrl } from '../../../src/app-config/app-url';
+import { getAppUrl, getMcpPublicUrl, getMcpSafeUrl } from '../../../src/app-config/app-url';
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 // sanitization. If one fails after an edit, the edit changed runtime
 // behavior — fix the edit, not the test (parity is law).
 
-const KEYS = ['APP_URL', 'ALLOWED_ORIGINS', 'PORT'] as const;
+const KEYS = ['APP_URL', 'ALLOWED_ORIGINS', 'PORT', 'MCP_PUBLIC_URL'] as const;
 const saved: Record<string, string | undefined> = {};
 
 beforeEach(() => {
@@ -78,5 +78,33 @@ describe('getMcpSafeUrl', () => {
     process.env.APP_URL = 'http://trek.internal.lan';
     process.env.PORT = '3005';
     expect(getMcpSafeUrl()).toBe('http://localhost:3005');
+  });
+});
+
+
+describe('getMcpPublicUrl', () => {
+  it('defaults to APP_URL plus /mcp', () => {
+    process.env.APP_URL = 'https://trek.example.com';
+    expect(getMcpPublicUrl()).toBe('https://trek.example.com/mcp');
+  });
+
+  it('uses an independently configured nested public path', () => {
+    process.env.APP_URL = 'https://trek.example.com';
+    process.env.MCP_PUBLIC_URL = 'https://mcp.example.com/mcp/trek/';
+    expect(getMcpPublicUrl()).toBe('https://mcp.example.com/mcp/trek');
+  });
+
+  it('uses the live configured value rather than caching it', () => {
+    process.env.APP_URL = 'https://trek.example.com';
+    process.env.MCP_PUBLIC_URL = 'https://mcp-one.example.com/mcp/trek';
+    expect(getMcpPublicUrl()).toBe('https://mcp-one.example.com/mcp/trek');
+    process.env.MCP_PUBLIC_URL = 'https://mcp-two.example.com/mcp/trek';
+    expect(getMcpPublicUrl()).toBe('https://mcp-two.example.com/mcp/trek');
+  });
+
+  it('falls back to the default public resource when configured with an unsafe scheme', () => {
+    process.env.APP_URL = 'https://trek.example.com';
+    process.env.MCP_PUBLIC_URL = 'http://mcp.example.com/mcp/trek';
+    expect(getMcpPublicUrl()).toBe('https://trek.example.com/mcp');
   });
 });
