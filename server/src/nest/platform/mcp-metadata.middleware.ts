@@ -59,7 +59,8 @@ export function createMcpMetadataMiddleware(
     if (isNestedMetadata) {
       const originalUrl = req.url;
       const originalPath = req.path;
-      req.url = `/.well-known/oauth-protected-resource/mcp${req.url.slice(req.url.indexOf('?')) || ''}`;
+      const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      req.url = `/.well-known/oauth-protected-resource/mcp${query}`;
       Object.defineProperty(req, 'path', { configurable: true, value: req.url.split('?')[0] ?? req.url });
       void Promise.resolve(withRequestContext(orm, () => addons.isAddonEnabled(ADDON_IDS.MCP)))
         .then((enabled) => {
