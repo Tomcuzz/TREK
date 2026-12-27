@@ -48,7 +48,6 @@ export function createMcpMetadataMiddleware(
     const resourcePath = publicResource.pathname.replace(/\/+$/, '');
     const nestedMetadataSuffix = resourcePath === '/mcp' ? null : `/oauth-protected-resource${resourcePath}`;
     const isNestedMetadata = nestedMetadataSuffix !== null && req.path === `/.well-known${nestedMetadataSuffix}`;
-    const sdkResourcePath = resourcePath;
     if (!req.path.startsWith('/.well-known/') && !isNestedMetadata) {
       meta.getMetaRouter()(req, res, next);
       return;
@@ -61,7 +60,7 @@ export function createMcpMetadataMiddleware(
       const originalUrl = req.url;
       const originalPath = req.path;
       const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-      req.url = `/.well-known/oauth-protected-resource${sdkResourcePath}${query}`;
+      req.url = `/.well-known/oauth-protected-resource${resourcePath}${query}`;
       Object.defineProperty(req, 'path', { configurable: true, value: req.url.split('?')[0] ?? req.url });
       void Promise.resolve(withRequestContext(orm, () => addons.isAddonEnabled(ADDON_IDS.MCP)))
         .then((enabled) => {
