@@ -111,8 +111,8 @@ export class McpResourceDiscoveryController {
   private nestedDocument(req: Request, suffix: string): boolean {
     const resourcePath = new URL(getMcpPublicUrl()).pathname.replace(/\/+$/, '');
     if (!resourcePath || resourcePath === '/mcp') return false;
-    const expected = `${resourcePath}/.well-known/${suffix}`;
-    return req.path === expected;
+    const expected = `${resourcePath}/.well-known/${suffix}`;\n    const normalizedPath = req.path.replace(/\\/+$/, '');
+    return normalizedPath === expected;
   }
 
   @Get('openid-configuration')
