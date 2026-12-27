@@ -169,6 +169,22 @@ describe('createMcpMetadataMiddleware', () => {
     expect(next).toHaveBeenCalledWith(undefined);
   });
 
+  it('DISC-011a: serves nested RFC 9728 metadata through the SDK router', async () => {
+    h.getMcpPublicUrl.mockReturnValue('https://mcp.example.test/mcp/trek');
+    const mw = createMcpMetadataMiddleware(new DiscoveryMetadataService(), addons(true), fakeOrm());
+    const req = { path: '/.well-known/oauth-protected-resource/mcp/trek', url: '/.well-known/oauth-protected-resource/mcp/trek?probe=1' } as never;
+    const res = makeRes();
+    const next = vi.fn();
+    h.metaRouter.mockImplementationOnce((request: { path: string; url: string }, _response: unknown, done: (err?: unknown) => void) => {
+      expect(request.path).toBe('/.well-known/oauth-protected-resource/mcp/trek');
+      expect(request.url).toBe('/.well-known/oauth-protected-resource/mcp/trek?probe=1');
+      done();
+    });
+    mw(req, res as never, next);
+    await flushMicrotasks();
+    expect(next).toHaveBeenCalledWith(undefined);
+  });
+
   it('DISC-012: delegates non-well-known paths without consulting the addon gate', () => {
     const gate = addons(false);
     const mw = createMcpMetadataMiddleware(new DiscoveryMetadataService(), gate, fakeOrm());
