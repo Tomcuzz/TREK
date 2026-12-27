@@ -1,4 +1,5 @@
 import { ADDON_IDS } from '../../addons';
+import { getMcpPublicUrl } from '../../app-config';
 import { ALL_SCOPES } from '../../mcp/scopes';
 import { AddonsService } from '../addons/addons.service';
 import { Public } from '../auth-core/public.decorator';
@@ -52,7 +53,7 @@ export class DiscoveryController {
     }
     const meta = this.meta.getOAuthMetadata();
     res.json({
-      resource: `${meta.issuer}/mcp`,
+      resource: getMcpPublicUrl(),
       authorization_servers: [meta.issuer],
       bearer_methods_supported: ['header'],
       scopes_supported: ALL_SCOPES,
