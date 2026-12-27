@@ -108,6 +108,12 @@ export class DiscoveryController {
 export class McpResourceDiscoveryController {
   constructor(private readonly documents: DiscoveryController) {}
 
+  private nestedPath(suffix: string): string | null {
+    const resource = new URL(getMcpPublicUrl());
+    const path = resource.pathname.replace(/\\/+$/, '');
+    return path === '/mcp' ? null : `${path}/.well-known/${suffix}`;
+  }
+
   @Get('openid-configuration')
   openidConfiguration(@Res() res: Response): void {
     this.documents.openidConfiguration(res);
@@ -119,7 +125,7 @@ export class McpResourceDiscoveryController {
   }
 
   @Get('oauth-protected-resource')
-  async protectedResource(@Res() res: Response): Promise<void> {
+  async protectedResource(@Req() req: Request, @Res() res: Response): Promise<void> {
     await this.documents.protectedResource(res);
   }
 
